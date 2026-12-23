@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.gz binary
+*.btf binary
+*.ko binary

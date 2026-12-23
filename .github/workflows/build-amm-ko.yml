@@ -1,0 +1,22 @@
+name: Build AMM-AN00 KernelSU ko
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libssl-dev xz-utils lz4 clang lld llvm
+      - name: Build
+        run: bash build_amm.sh
+      - name: Upload ko
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernelsu-amm
+          path: |
+            kernelsu-amm.ko
+            ~/ksu-lkm-amm/BakaSU/kernel/kernelsu.ko
