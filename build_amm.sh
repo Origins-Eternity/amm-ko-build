@@ -22,12 +22,13 @@ fi
 zcat "$HERE/amm-config.gz" > ack/.config
 (cd ack && make ARCH=arm64 LLVM=1 olddefconfig)
 
+#   上游脚本把 ACK / BakaSU 路径写死为 /data/local/tmp/build/*（Termux 布局），
+#   这里统一替换为 $WORK 下的实际路径。
+find "$HERE/scripts" -type f \( -name '*.py' -o -name '*.sh' \) -exec \
+  sed -i "s|/data/local/tmp/build/ack|$WORK/ack|g; s|/data/local/tmp/build/bakasu|$WORK/BakaSU|g" {} +
+
 #   用上游对齐脚本修正 ACK 头文件里的 ANDROID_KABI_RESERVE 槽位，
 #   使 task_struct / struct module 布局与 AMM BTF 一致。
-#   上游脚本把 ROOT 写死为 /data/local/tmp/build/ack，这里替换为实际 $WORK/ack。
-for f in fix_layout.py fix_layout2.py fix_module_layout.py; do
-  sed -i "s|/data/local/tmp/build/ack|$WORK/ack|g" "$HERE/scripts/build/$f"
-done
 python3 "$HERE/scripts/build/fix_layout.py"
 python3 "$HERE/scripts/build/fix_layout2.py"
 python3 "$HERE/scripts/build/fix_module_layout.py"
