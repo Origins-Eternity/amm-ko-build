@@ -66,6 +66,8 @@ export PATH="/usr/lib/llvm-*/bin:$PATH"
 gzip -dc "$HERE/vmlinux.btf.gz" > "$WORK/vmlinux.btf"
 python3 "$HERE/scripts/build/verify_ko_layout.py" kernelsu.ko "$WORK/vmlinux.btf"
 
+#   只剥离调试段，保留 .symtab/.strtab/.rela.text（ko_patch 需要按符号重定位 UND 与定位 do_get_info）
+llvm-strip-18 --strip-debug kernelsu.ko
 echo "产物：$PWD/kernelsu.ko"
 cp kernelsu.ko "$HERE/kernelsu-amm.ko"
 echo "下一步：按 HAN Root ko_patch.c 重定位 UND 符号 + vermagic=5.15.194-android13-8-gef70c8ac1ab0 + UAPI"
