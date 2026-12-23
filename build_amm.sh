@@ -37,13 +37,12 @@ python3 "$HERE/scripts/build/fix_selinux_tools.py"
 cp "$WORK/ack/security/selinux/flask.h" "$WORK/ack/security/selinux/include/flask.h"
 cp "$WORK/ack/security/selinux/av_permissions.h" "$WORK/ack/security/selinux/include/av_permissions.h"
 
-#   用上游对齐脚本修正 ACK 头文件里的 ANDROID_KABI_RESERVE 槽位，
-#   使 task_struct / struct module 布局与 AMM BTF 一致。
-python3 "$HERE/scripts/build/fix_layout.py"
-python3 "$HERE/scripts/build/fix_layout2.py"
-python3 "$HERE/scripts/build/fix_module_layout.py"
-#   注意：reserves 数需按 AMM BTF 迭代（目标 tasks=0x4d0 / cred=0x798），
-#   首次编出后用 verify_ko_layout.py 校验，若不匹配再调 reserves 重编。
+#   【AMM 与 Magic5 的关键差异】
+#   上游 fix_layout.py / fix_layout2.py / fix_module_layout.py 是把 ACK 5.15.195
+#   强行改写成 Magic5(gd1cdcc, 5.15.180) 的 KABI 布局（tasks=0x480 / cred=0x750）。
+#   而 AMM(gef70c8a, 5.15.194) 是标准 GKI 布局（tasks=0x4d0 / cred=0x798），
+#   恰好对应 ACK 默认头文件，因此绝不能套用这三个 gd1cdcc 专用脚本。
+#   直接保持 ACK 默认布局，由下面 verify_ko_layout.py 校验 AMM ABI。
 
 # 3) KernelSU 内核模块源码（pin 到内置 ko / 上游补丁对应的 BakaSU 快照）
 if [ ! -d BakaSU/.git ]; then
