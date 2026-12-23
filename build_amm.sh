@@ -22,6 +22,8 @@ fi
 # 2) 用 AMM 从 boot.img 抠出的真实 config（含 KASAN/SCHEDSTATS/CFI/LTO 等）
 zcat "$HERE/amm-config.gz" > ack/.config
 (cd ack && make ARCH=arm64 LLVM=1 CC=clang-18 olddefconfig)
+#   生成外部模块编译所需的 asm-generic 链接与 generated 头文件
+(cd ack && make ARCH=arm64 LLVM=1 CC=clang-18 modules_prepare)
 
 #   上游脚本把 ACK / BakaSU 路径写死为 /data/local/tmp/build/*（Termux 布局），
 #   这里统一替换为 $WORK 下的实际路径。
