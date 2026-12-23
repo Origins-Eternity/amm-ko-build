@@ -26,6 +26,14 @@ fi
 
 # 2) 用 AMM 从 boot.img 抠出的真实 config（含 KASAN/SCHEDSTATS/CFI/LTO 等）
 zcat "$HERE/amm-config.gz" > ack/.config
+#   ACK 5.15.227 的 SUBLEVEL 与 AMM 5.15.194 不同，且 ko_patch 只能原地覆盖 vermagic
+#   （新串不能更长），故把内核 release 精确改造成 AMM 目标串，使 ko 原生 vermagic 匹配：
+#   KERNELVERSION = VERSION.PATCHLEVEL.SUBLEVEL + CONFIG_LOCALVERSION(+ setlocalversion)
+sed -i 's/^SUBLEVEL = .*/SUBLEVEL = 194/' ack/Makefile
+sed -i 's/^EXTRAVERSION =.*/EXTRAVERSION =/' ack/Makefile
+#   屏蔽 setlocalversion 的 git dirty '+' 后缀（LOCALVERSION_AUTO 已在 config 中关闭）
+printf '#!/bin/sh\nexit 0\n' > ack/scripts/setlocalversion
+chmod +x ack/scripts/setlocalversion
 (cd ack && make ARCH=arm64 LLVM=1 CC=clang-18 olddefconfig)
 #   patch SELinux header 生成器（bionic -idirafter 适配）
 python3 "$HERE/scripts/build/fix_selinux_tools.py"
