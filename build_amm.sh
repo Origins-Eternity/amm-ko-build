@@ -4,6 +4,7 @@
 # 依赖：git make bc bison flex libssl-dev python3 xz-utils lz4 clang/lld (约 40GB 磁盘)
 # 用法：在 Linux x86_64 或 GitHub Actions ubuntu-latest 上执行 bash build_amm.sh
 set -euo pipefail
+export PATH="/usr/lib/llvm-18/bin:$PATH"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 tar xzf "$HERE/scripts.tar.gz" -C "$HERE"
 WORK="${WORK:-$HOME/ksu-lkm-amm}"
@@ -20,7 +21,7 @@ fi
 
 # 2) 用 AMM 从 boot.img 抠出的真实 config（含 KASAN/SCHEDSTATS/CFI/LTO 等）
 zcat "$HERE/amm-config.gz" > ack/.config
-(cd ack && make ARCH=arm64 LLVM=1 olddefconfig)
+(cd ack && make ARCH=arm64 LLVM=1 CC=clang-18 olddefconfig)
 
 #   上游脚本把 ACK / BakaSU 路径写死为 /data/local/tmp/build/*（Termux 布局），
 #   这里统一替换为 $WORK 下的实际路径。
@@ -47,8 +48,8 @@ python3 "$HERE/scripts/patches/patch_observer.py"
 python3 "$HERE/scripts/patches/patch_sha256.py"
 python3 "$HERE/scripts/patches/patch_permissive.py"
 make -C "$WORK/ack" M="$PWD" ARCH=arm64 LLVM=1 \
-     CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy \
-     OBJDUMP=llvm-objdump STRIP=llvm-strip \
+     CC=clang-18 LD=ld.lld-18 AR=llvm-ar-18 NM=llvm-nm-18 \
+     OBJCOPY=llvm-objcopy-18 OBJDUMP=llvm-objdump-18 STRIP=llvm-strip-18 \
      CONFIG_KSU=m CONFIG_KSU_MULTI_MANAGER_SUPPORT=y \
      modules -j"$(nproc)"
 
