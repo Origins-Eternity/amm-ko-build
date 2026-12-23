@@ -59,7 +59,7 @@ python3 "$HERE/scripts/patches/patch_permissive.py"
 make -C "$WORK/ack" M="$PWD" ARCH=arm64 LLVM=1 \
      CC=clang-18 LD=ld.lld-18 AR=llvm-ar-18 NM=llvm-nm-18 \
      OBJCOPY=llvm-objcopy-18 OBJDUMP=llvm-objdump-18 STRIP=llvm-strip-18 \
-     CONFIG_KSU=m CONFIG_KSU_MULTI_MANAGER_SUPPORT=y \
+     CONFIG_KSU=m CONFIG_KSU_MULTI_MANAGER_SUPPORT=y CONFIG_KSU_TRACEPOINT_HOOK=y \
      modules -j"$(nproc)"
 
 # 5) ABI 校验：必须 [OK] 才能用（AMM tasks=0x4d0, cred=0x798）
