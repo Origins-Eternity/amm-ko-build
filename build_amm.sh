@@ -47,7 +47,7 @@ import re, sys
 p = sys.argv[1]
 s = open(p).read()
 pat = re.compile(r'-mstack-protector-guard-offset=\$\(shell.*?asm-offsets\.h\)\)', re.S)
-s2, n = pat.subn('-mstack-protector-guard-offset=0x5e0)', s)
+s2, n = pat.subn('-mstack-protector-guard-offset=1504)', s)
 if n != 1:
     raise SystemExit(f'patch stack protector offset failed (n={n})')
 open(p, 'w').write(s2)
