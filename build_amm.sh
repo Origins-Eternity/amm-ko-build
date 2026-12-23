@@ -31,8 +31,9 @@ zcat "$HERE/amm-config.gz" > ack/.config
 #   KERNELVERSION = VERSION.PATCHLEVEL.SUBLEVEL + CONFIG_LOCALVERSION(+ setlocalversion)
 sed -i 's/^SUBLEVEL = .*/SUBLEVEL = 194/' ack/Makefile
 sed -i 's/^EXTRAVERSION =.*/EXTRAVERSION =/' ack/Makefile
-#   屏蔽 setlocalversion 的 git dirty '+' 后缀（LOCALVERSION_AUTO 已在 config 中关闭）
-printf '#!/bin/sh\nexit 0\n' > ack/scripts/setlocalversion
+#   KERNELVERSION 不含 localversion，后缀由 scripts/setlocalversion 输出；
+#   直接固定输出 AMM 目标后缀，避开 git dirty '+' 与 CONFIG_LOCALVERSION 读取差异。
+printf '#!/bin/sh\necho "-android13-8-gef70c8ac1ab0"\n' > ack/scripts/setlocalversion
 chmod +x ack/scripts/setlocalversion
 (cd ack && make ARCH=arm64 LLVM=1 CC=clang-18 olddefconfig)
 #   patch SELinux header 生成器（bionic -idirafter 适配）
