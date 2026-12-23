@@ -10,6 +10,11 @@ tar xzf "$HERE/scripts.tar.gz" -C "$HERE"
 WORK="${WORK:-$HOME/ksu-lkm-amm}"
 KSU_REF="${KSU_REF:-main}"
 
+#   上游脚本把 ACK / BakaSU 路径写死为 /data/local/tmp/build/*（Termux 布局），
+#   这里统一替换为 $WORK 下的实际路径（须在任何脚本调用前完成）。
+find "$HERE/scripts" -type f \( -name '*.py' -o -name '*.sh' \) -exec \
+  sed -i "s|/data/local/tmp/build/ack|$WORK/ack|g; s|/data/local/tmp/build/bakasu|$WORK/BakaSU|g" {} +
+
 mkdir -p "$WORK"
 cd "$WORK"
 
@@ -32,11 +37,6 @@ python3 "$HERE/scripts/build/fix_selinux_tools.py"
      security/selinux/flask.h security/selinux/av_permissions.h)
 cp "$WORK/ack/security/selinux/flask.h" "$WORK/ack/security/selinux/include/flask.h"
 cp "$WORK/ack/security/selinux/av_permissions.h" "$WORK/ack/security/selinux/include/av_permissions.h"
-
-#   上游脚本把 ACK / BakaSU 路径写死为 /data/local/tmp/build/*（Termux 布局），
-#   这里统一替换为 $WORK 下的实际路径。
-find "$HERE/scripts" -type f \( -name '*.py' -o -name '*.sh' \) -exec \
-  sed -i "s|/data/local/tmp/build/ack|$WORK/ack|g; s|/data/local/tmp/build/bakasu|$WORK/BakaSU|g" {} +
 
 #   用上游对齐脚本修正 ACK 头文件里的 ANDROID_KABI_RESERVE 槽位，
 #   使 task_struct / struct module 布局与 AMM BTF 一致。
