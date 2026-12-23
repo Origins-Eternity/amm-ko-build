@@ -36,6 +36,23 @@ sed -i 's/^EXTRAVERSION =.*/EXTRAVERSION =/' ack/Makefile
 printf '#!/bin/sh\necho "-android13-8-gef70c8ac1ab0"\n' > ack/scripts/setlocalversion
 chmod +x ack/scripts/setlocalversion
 (cd ack && make ARCH=arm64 LLVM=1 CC=clang-18 olddefconfig)
+#   【栈保护 guard 偏移（关键，2026-12-23）】
+#   外部模块构建不会生成 include/generated/asm-offsets.h，arm64 Makefile 的 awk 取不到
+#   TSK_STACK_CANARY 会得到空 offset → clang 报 invalid value ''。不能为此关闭
+#   CONFIG_STACKPROTECTOR（会从 task_struct 删掉 stack_canary 8 字节，导致 cred 等后续字段
+#   整体前移 8 字节，insmod 触发内核 panic 重启）。这里把 guard offset 固定为 AMM BTF
+#   实测的 task_struct.stack_canary=0x5e0。必须在 modules_prepare 之前改（prepare 依赖它）。
+python3 - "$WORK/ack/arch/arm64/Makefile" <<'PY'
+import re, sys
+p = sys.argv[1]
+s = open(p).read()
+pat = re.compile(r'-mstack-protector-guard-offset=\$\(shell.*?asm-offsets\.h\)\)', re.S)
+s2, n = pat.subn('-mstack-protector-guard-offset=0x5e0)', s)
+if n != 1:
+    raise SystemExit(f'patch stack protector offset failed (n={n})')
+open(p, 'w').write(s2)
+print('arm64 Makefile: stack protector guard offset -> 0x5e0')
+PY
 #   patch SELinux header 生成器（bionic -idirafter 适配）
 python3 "$HERE/scripts/build/fix_selinux_tools.py"
 #   生成外部模块编译所需的 asm-generic 链接、generated 头文件与 genheaders
@@ -74,6 +91,21 @@ make -C "$WORK/ack" M="$PWD" ARCH=arm64 LLVM=1 \
 export PATH="/usr/lib/llvm-*/bin:$PATH"
 gzip -dc "$HERE/vmlinux.btf.gz" > "$WORK/vmlinux.btf"
 python3 "$HERE/scripts/build/verify_ko_layout.py" kernelsu.ko "$WORK/vmlinux.btf"
+
+#   追加校验：verify_ko_layout 只查 tasks 偏移（在 stack_canary 之前），无法发现
+#   task_struct 后半段整体错位。这里直接反汇编 setup_ksu_cred 确认 current_cred()
+#   读的是 AMM 真实 cred=0x798（曾因关 STACKPROTECTOR 少了 stack_canary 8 字节变成 0x790）。
+llvm-objdump-18 -d --no-show-raw-insn kernelsu.ko | awk '
+    /<setup_ksu_cred>:/ { f=1; next }
+    f && /^$/ { f=0 }
+    f { print }
+' > "$WORK/setup_ksu_cred.dis"
+grep -q '#0x798' "$WORK/setup_ksu_cred.dis" || {
+    echo "[FAIL] setup_ksu_cred 未使用 AMM cred=0x798，task_struct 布局仍不匹配，禁止发布"
+    head -30 "$WORK/setup_ksu_cred.dis"
+    exit 1
+}
+echo "[OK] setup_ksu_cred uses cred=0x798 (AMM task_struct layout verified)"
 
 #   只剥离调试段，保留 .symtab/.strtab/.rela.text（ko_patch 需要按符号重定位 UND 与定位 do_get_info）
 llvm-strip-18 --strip-debug kernelsu.ko
