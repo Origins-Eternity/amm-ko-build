@@ -22,8 +22,16 @@ fi
 # 2) 用 AMM 从 boot.img 抠出的真实 config（含 KASAN/SCHEDSTATS/CFI/LTO 等）
 zcat "$HERE/amm-config.gz" > ack/.config
 (cd ack && make ARCH=arm64 LLVM=1 CC=clang-18 olddefconfig)
+#   patch SELinux header 生成器（bionic -idirafter 适配）并生成 flask.h
+python3 "$HERE/scripts/build/fix_selinux_tools.py"
+(cd ack && make ARCH=arm64 LLVM=1 CC=clang-18 HOSTCC=clang-18 scripts/selinux/genheaders/genheaders)
 #   生成外部模块编译所需的 asm-generic 链接与 generated 头文件
 (cd ack && make ARCH=arm64 LLVM=1 CC=clang-18 modules_prepare)
+#   生成 SELinux flask.h / av_permissions.h（BakaSU 编译需要；modules_prepare 不会生成）
+(cd ack && ./scripts/selinux/genheaders/genheaders \
+     security/selinux/flask.h security/selinux/av_permissions.h)
+cp "$WORK/ack/security/selinux/flask.h" "$WORK/ack/security/selinux/include/flask.h"
+cp "$WORK/ack/security/selinux/av_permissions.h" "$WORK/ack/security/selinux/include/av_permissions.h"
 
 #   上游脚本把 ACK / BakaSU 路径写死为 /data/local/tmp/build/*（Termux 布局），
 #   这里统一替换为 $WORK 下的实际路径。
