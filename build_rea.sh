@@ -61,6 +61,8 @@ open(p, 'w').write(s.replace(old, "config STACKPROTECTOR_PER_TASK\n\tdef_bool n"
 PY
 (cd ack && make ARCH=arm64 LLVM=1 CC="$CC_BIN" olddefconfig)
 ! grep -q '^CONFIG_STACKPROTECTOR_PER_TASK=y' ack/.config
+# 对齐 REA 厂商内核 task_struct 布局（反汇编实测 +0x30 / +0x38 两段净偏移）
+python3 "$HERE/patch_rea_layout.py" "$WORK/ack/include/linux/sched.h"
 
 python3 "$HERE/scripts/build/fix_selinux_tools.py"
 (cd ack && make ARCH=arm64 LLVM=1 CC="$CC_BIN" HOSTCC="$CC_BIN" modules_prepare)
