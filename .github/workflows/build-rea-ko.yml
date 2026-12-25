@@ -12,7 +12,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y bc bison flex libssl-dev xz-utils lz4 \
-            clang-14 lld-14 llvm-14 libelf-dev libbpf-dev dwarves
+            clang-14 lld-14 llvm-14 binutils-aarch64-linux-gnu \
+            libelf-dev libbpf-dev dwarves
       - name: Build
         run: bash build_rea.sh
       - name: Upload ko

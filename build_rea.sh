@@ -8,6 +8,10 @@
 set -euo pipefail
 CLANG_VER="${CLANG_VER:-14}"
 export PATH="/usr/lib/llvm-$CLANG_VER/bin:$PATH"
+# ACK 5.10 kbuild 只有 CROSS_COMPILE 非空时才给 clang 加 --target=aarch64-linux-gnu，
+# 必须显式指定 CROSS_COMPILE + LLVM_IAS=1，否则会按 x86_64 主机目标编译 asm-offsets.s 失败。
+export CROSS_COMPILE="aarch64-linux-gnu-"
+export LLVM_IAS=1
 CC_BIN="clang-$CLANG_VER"
 LD_BIN="ld.lld-$CLANG_VER"
 AR_BIN="llvm-ar-$CLANG_VER"
