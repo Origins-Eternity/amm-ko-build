@@ -140,7 +140,8 @@ make -C "$WORK/ack" M="$PWD" ARCH=arm64 LLVM=1 \
     f && /^$/ { f=0 }
     f { print }
 ' > "$WORK/setup_ksu_cred.dis"
-grep -q '#0x7b8' "$WORK/setup_ksu_cred.dis" || {
+# clang-14 objdump 用十进制打印立即数（#1976），clang-18 用十六进制（#0x7b8）
+grep -qE '#(0x7b8|1976)\b' "$WORK/setup_ksu_cred.dis" || {
     echo "[FAIL] setup_ksu_cred 未使用 REA cred=0x7b8，task_struct 布局仍不匹配"
     head -40 "$WORK/setup_ksu_cred.dis"
     exit 1
