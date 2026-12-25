@@ -38,6 +38,8 @@ fi
 
 # 2) REA 从 boot.img 抠出的真实 .config
 cp "$HERE/rea_config" ack/.config
+# REA config 里残留厂商 CI 的绝对路径白名单，去掉否则 modules_prepare 报 autoksyms.h 找不到
+sed -i 's|^CONFIG_UNUSED_KSYMS_WHITELIST=.*|# CONFIG_UNUSED_KSYMS_WHITELIST is not set|' ack/.config
 sed -i 's/^SUBLEVEL = .*/SUBLEVEL = 236/' ack/Makefile
 sed -i 's/^EXTRAVERSION =.*/EXTRAVERSION =/' ack/Makefile
 printf '#!/bin/sh\necho "-android12-9-g3f22bda13048"\n' > ack/scripts/setlocalversion
