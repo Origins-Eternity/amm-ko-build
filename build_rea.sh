@@ -83,10 +83,10 @@ cat > "$WORK/probe/rea_probe.c" <<'EOF'
 #include <linux/fs_struct.h>
 #include <linux/stddef.h>
 #define P(f) int rea_off_##f = offsetof(struct task_struct, f)
-P(thread_info); P(__state); P(stack); P(usage); P(flags); P(tasks);
+P(thread_info); P(state); P(stack); P(usage); P(flags); P(tasks);
 P(mm); P(active_mm); P(sched_class); P(pid); P(tgid);
 P(real_parent); P(parent); P(children); P(sibling); P(group_leader);
-P(thread_pid); P(thread_group_next); P(thread_group_prev);
+P(thread_pid); P(thread_group); P(thread_node);
 P(real_cred); P(cred); P(comm); P(fs); P(files); P(signal);
 P(stack_canary);
 MODULE_LICENSE("GPL");
