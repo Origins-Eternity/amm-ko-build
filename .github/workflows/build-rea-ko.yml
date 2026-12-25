@@ -1,0 +1,25 @@
+name: Build REA-AN00 KernelSU ko
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libssl-dev xz-utils lz4 \
+            clang-14 lld-14 llvm-14 libelf-dev libbpf-dev dwarves
+      - name: Build
+        run: bash build_rea.sh
+      - name: Upload ko
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernelsu-rea
+          path: |
+            kernelsu-rea.ko
+            rea_offsets.txt
+            ~/ksu-lkm-rea/setup_ksu_cred.dis
