@@ -48,13 +48,19 @@ sed -i 's/^SUBLEVEL = .*/SUBLEVEL = 236/' ack/Makefile
 sed -i 's/^EXTRAVERSION =.*/EXTRAVERSION =/' ack/Makefile
 printf '#!/bin/sh\necho "-android12-9-g3f22bda13048"\n' > ack/scripts/setlocalversion
 chmod +x ack/scripts/setlocalversion
+# REA 是 clang-12 构建、无 CC_HAVE_STACKPROTECTOR_SYSREG，故未开 PER_TASK
+# （kallsyms 有全局 __stack_chk_guard）。ACK 5.10.236 默认 def_bool y 会打开它，
+# 导致模块用 sp_el0+TSK_STACK_CANARY 读 guard，与 REA 不一致；这里改回 n。
+python3 - "$WORK/ack/arch/arm64/Kconfig" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+old = "config STACKPROTECTOR_PER_TASK\n\tdef_bool y"
+assert old in s
+open(p, 'w').write(s.replace(old, "config STACKPROTECTOR_PER_TASK\n\tdef_bool n", 1))
+PY
 (cd ack && make ARCH=arm64 LLVM=1 CC="$CC_BIN" olddefconfig)
-
-# REA 未开 CONFIG_STACKPROTECTOR_PER_TASK（使用全局 __stack_chk_guard），
-# 无需像 AMM 那样把 -mstack-protector-guard-offset 固定为 TSK_STACK_CANARY。
-if grep -q '^CONFIG_STACKPROTECTOR_PER_TASK=y' ack/.config; then
-  echo "[WARN] PER_TASK stack protector enabled, need guard offset patch"
-fi
+! grep -q '^CONFIG_STACKPROTECTOR_PER_TASK=y' ack/.config
 
 python3 "$HERE/scripts/build/fix_selinux_tools.py"
 (cd ack && make ARCH=arm64 LLVM=1 CC="$CC_BIN" HOSTCC="$CC_BIN" modules_prepare)
@@ -63,36 +69,33 @@ python3 "$HERE/scripts/build/fix_selinux_tools.py"
 cp "$WORK/ack/security/selinux/flask.h" "$WORK/ack/security/selinux/include/flask.h"
 cp "$WORK/ack/security/selinux/av_permissions.h" "$WORK/ack/security/selinux/include/av_permissions.h"
 
-# 2b) 输出 ACK 侧实际 task_struct 偏移，便于与 REA 真机反汇编实测值比对
-cat > "$WORK/rea_offsets.c" <<'EOF'
-#define __KERNEL__
+# 2b) 用内核头文件编译一个极小 probe.ko，读出 ACK 侧实际 task_struct 偏移，
+#     与 REA 真机反汇编实测值逐项比对（宿主 gcc 无法直接解析 arm64 内核头）。
+mkdir -p "$WORK/probe"
+cat > "$WORK/probe/Makefile" <<'EOF'
+obj-m += rea_probe.o
+EOF
+cat > "$WORK/probe/rea_probe.c" <<'EOF'
+#include <linux/init.h>
+#include <linux/module.h>
 #include <linux/sched.h>
 #include <linux/cred.h>
 #include <linux/fs_struct.h>
-#include <stdio.h>
-#include <stddef.h>
-int main(void) {
-#define P(f) printf("%-16s 0x%zx (%zu)\n", #f, offsetof(struct task_struct, f), offsetof(struct task_struct, f))
-    P(thread_info); P(__state); P(stack); P(tasks); P(mm); P(active_mm);
-    P(pid); P(tgid); P(real_parent); P(parent); P(group_leader);
-    P(thread_pid); P(thread_group_next); P(thread_group_prev);
-    P(real_cred); P(cred); P(comm); P(fs); P(files); P(signal);
-    P(stack_canary);
-    printf("sizeof(task_struct)=0x%zx\n", sizeof(struct task_struct));
-    return 0;
-}
+#include <linux/stddef.h>
+#define P(f) int rea_off_##f = offsetof(struct task_struct, f)
+P(thread_info); P(__state); P(stack); P(usage); P(flags); P(tasks);
+P(mm); P(active_mm); P(sched_class); P(pid); P(tgid);
+P(real_parent); P(parent); P(children); P(sibling); P(group_leader);
+P(thread_pid); P(thread_group_next); P(thread_group_prev);
+P(real_cred); P(cred); P(comm); P(fs); P(files); P(signal);
+P(stack_canary);
+MODULE_LICENSE("GPL");
 EOF
-if gcc -U__KERNEL__ -D__KERNEL__ -nostdinc \
-     -I"$WORK/ack/arch/arm64/include" -I"$WORK/ack/include" \
-     -I"$WORK/ack/include/generated" -I"$WORK/ack/tools/include" \
-     -include "$WORK/ack/include/generated/autoconf.h" \
-     -isystem /usr/include -isystem /usr/lib/gcc/x86_64-linux-gnu/*/include \
-     "$WORK/rea_offsets.c" -o "$WORK/rea_offsets" 2>"$WORK/rea_offsets.err"; then
-  "$WORK/rea_offsets" | tee "$HERE/rea_offsets.txt"
-else
-  echo "[INFO] host offset probe failed, will rely on _Static_assert in module build"
-  head -20 "$WORK/rea_offsets.err"
-fi
+make -C "$WORK/ack" M="$WORK/probe" ARCH=arm64 LLVM=1 \
+     CC="$CC_BIN" LD="$LD_BIN" AR="$AR_BIN" NM="$NM_BIN" \
+     OBJCOPY="$OBJCOPY_BIN" OBJDUMP="$OBJDUMP_BIN" STRIP="$STRIP_BIN" \
+     modules -j"$(nproc)" >/dev/null
+python3 "$HERE/rea_probe.py" "$WORK/probe/rea_probe.ko" | tee "$HERE/rea_offsets.txt"
 
 # 3) KernelSU 内核模块源码（与 AMM 相同快照，UAPI 6 匹配 SukiSU Nova 35000）
 if [ ! -d BakaSU/.git ]; then
