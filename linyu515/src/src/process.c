@@ -22,7 +22,6 @@ unsigned long linyu_get_module_base(pid_t pid, const char *name)
 	struct task_struct *task;
 	struct mm_struct *mm;
 	struct vm_area_struct *vma;
-	struct vma_iterator vmi;
 	unsigned long base = 0;
 	char buf[256];
 
@@ -36,8 +35,7 @@ unsigned long linyu_get_module_base(pid_t pid, const char *name)
 		return 0;
 
 	mmap_read_lock(mm);
-	vma_iter_init(&vmi, mm, 0);
-	for_each_vma(vmi, vma) {
+	for (vma = mm->mmap; vma; vma = vma->vm_next) {
 		if (vma->vm_file) {
 			char *p = d_path(&vma->vm_file->f_path, buf, sizeof(buf));
 			if (!IS_ERR(p)) {
@@ -59,7 +57,6 @@ unsigned long linyu_get_module_base_bss(pid_t pid, const char *name)
 	struct task_struct *task;
 	struct mm_struct *mm;
 	struct vm_area_struct *vma;
-	struct vma_iterator vmi;
 	unsigned long base = 0;
 	unsigned long module_end = 0;
 	bool found_module = false;
@@ -75,8 +72,7 @@ unsigned long linyu_get_module_base_bss(pid_t pid, const char *name)
 		return 0;
 
 	mmap_read_lock(mm);
-	vma_iter_init(&vmi, mm, 0);
-	for_each_vma(vmi, vma) {
+	for (vma = mm->mmap; vma; vma = vma->vm_next) {
 		if (vma->vm_file) {
 			char *p = d_path(&vma->vm_file->f_path, buf, sizeof(buf));
 			if (!IS_ERR(p)) {

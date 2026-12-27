@@ -163,17 +163,18 @@ static bool linyu_hide_name_matches_pid(const char *name, int namelen)
 	return is_pid_hidden(pid);
 }
 
-static bool linyu_hide_filldir_actor(struct dir_context *ctx, const char *name,
+static int linyu_hide_filldir_actor(struct dir_context *ctx, const char *name,
 			       int namelen, loff_t offset, u64 ino,
 			       unsigned d_type)
 {
 	filldir_t orig = linyu_hide_actor_table_get(ctx);
 
+	/* 5.15 filldir_t returns int: 0 = continue, non-zero = stop */
 	if (linyu_hide_name_matches_pid(name, namelen))
-		return true; 
+		return 0;
 
 	if (!orig)
-		return true;
+		return 0;
 
 	return orig(ctx, name, namelen, offset, ino, d_type);
 }
