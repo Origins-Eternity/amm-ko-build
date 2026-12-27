@@ -23,7 +23,7 @@ __sw_hweight64
 __tracepoint_mmap_lock_acquire_returned
 __tracepoint_mmap_lock_released
 __tracepoint_mmap_lock_start_locking
-__ubsan_handle_cfi_check_fail_abort
+__ubsan_handle_cfi_check_fail
 __wake_up
 _find_first_bit
 _find_first_zero_bit
