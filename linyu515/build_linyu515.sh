@@ -69,6 +69,11 @@ make -C "$WORK/ack" M="$HERE/src/src" ARCH=arm64 LLVM=1 \
      modules -j"$(nproc)"
 
 KO="$HERE/src/src/LinYuKernel.ko"
+#   5.15.194-gd1cdcc28f0f7 only exports __ubsan_handle_cfi_check_fail (no _abort).
+#   HAN Root's ko_patch maps _abort -> __ubsan_handle_cfi_check_fail on this device;
+#   do the same at link-time via symbol rename so insmod has zero unknown symbols.
+llvm-objcopy-18 --redefine-sym \
+  __ubsan_handle_cfi_check_fail_abort=__ubsan_handle_cfi_check_fail "$KO"
 llvm-strip-18 --strip-debug "$KO"
 cp "$KO" "$HERE/LinYuKernel.ko"
 
