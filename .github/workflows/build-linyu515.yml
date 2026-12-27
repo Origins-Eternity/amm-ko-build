@@ -1,0 +1,37 @@
+name: Build LinYuKernel for MAG-AN00 5.15.194
+on:
+  push:
+    paths:
+      - 'linyu515/**'
+      - '.github/workflows/build-linyu515.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libssl-dev xz-utils lz4 \
+            clang-18 lld-18 llvm-18 libelf-dev libbpf-dev dwarves
+      - name: Build
+        run: bash linyu515/build_linyu515.sh
+      - name: Upload ko
+        uses: actions/upload-artifact@v4
+        with:
+          name: linyu-mag515
+          path: |
+            linyu515/LinYuKernel.ko
+            linyu515/linyu_undef.txt
+      - name: Commit built ko back to repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add linyu515/LinYuKernel.ko linyu515/linyu_undef.txt
+          git diff --cached --quiet || git commit -m "build: LinYuKernel.ko for MAG-AN00 5.15.194-gd1cdcc28f0f7"
+          git push
