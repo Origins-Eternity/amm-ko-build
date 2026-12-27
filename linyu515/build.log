@@ -1,5 +1,5 @@
 Cloning into 'ack'...
-Updating files:  37% (27491/73979)Updating files:  38% (28113/73979)Updating files:  39% (28852/73979)Updating files:  40% (29592/73979)Updating files:  41% (30332/73979)Updating files:  42% (31072/73979)Updating files:  43% (31811/73979)Updating files:  44% (32551/73979)Updating files:  45% (33291/73979)Updating files:  46% (34031/73979)Updating files:  47% (34771/73979)Updating files:  48% (35510/73979)Updating files:  49% (36250/73979)Updating files:  50% (36990/73979)Updating files:  51% (37730/73979)Updating files:  52% (38470/73979)Updating files:  52% (39021/73979)Updating files:  53% (39209/73979)Updating files:  54% (39949/73979)Updating files:  55% (40689/73979)Updating files:  56% (41429/73979)Updating files:  57% (42169/73979)Updating files:  58% (42908/73979)Updating files:  59% (43648/73979)Updating files:  60% (44388/73979)Updating files:  61% (45128/73979)Updating files:  62% (45867/73979)Updating files:  63% (46607/73979)Updating files:  64% (47347/73979)Updating files:  65% (48087/73979)Updating files:  66% (48827/73979)Updating files:  67% (49566/73979)Updating files:  68% (50306/73979)Updating files:  69% (51046/73979)Updating files:  70% (51786/73979)Updating files:  71% (52526/73979)Updating files:  72% (53265/73979)Updating files:  73% (54005/73979)Updating files:  73% (54206/73979)Updating files:  74% (54745/73979)Updating files:  75% (55485/73979)Updating files:  76% (56225/73979)Updating files:  77% (56964/73979)Updating files:  78% (57704/73979)Updating files:  79% (58444/73979)Updating files:  80% (59184/73979)Updating files:  81% (59923/73979)Updating files:  82% (60663/73979)Updating files:  83% (61403/73979)Updating files:  84% (62143/73979)Updating files:  85% (62883/73979)Updating files:  86% (63622/73979)Updating files:  87% (64362/73979)Updating files:  88% (65102/73979)Updating files:  89% (65842/73979)Updating files:  90% (66582/73979)Updating files:  91% (67321/73979)Updating files:  92% (68061/73979)Updating files:  93% (68801/73979)Updating files:  94% (69541/73979)Updating files:  95% (70281/73979)Updating files:  96% (71020/73979)Updating files:  97% (71760/73979)Updating files:  98% (72500/73979)Updating files:  99% (73240/73979)Updating files: 100% (73979/73979)Updating files: 100% (73979/73979), done.
+Updating files:  30% (22913/73979)Updating files:  31% (22934/73979)Updating files:  32% (23674/73979)Updating files:  33% (24414/73979)Updating files:  34% (25153/73979)Updating files:  35% (25893/73979)Updating files:  36% (26633/73979)Updating files:  37% (27373/73979)Updating files:  38% (28113/73979)Updating files:  39% (28852/73979)Updating files:  40% (29592/73979)Updating files:  41% (30332/73979)Updating files:  42% (31072/73979)Updating files:  43% (31811/73979)Updating files:  44% (32551/73979)Updating files:  45% (33291/73979)Updating files:  46% (34031/73979)Updating files:  46% (34629/73979)Updating files:  47% (34771/73979)Updating files:  48% (35510/73979)Updating files:  49% (36250/73979)Updating files:  50% (36990/73979)Updating files:  51% (37730/73979)Updating files:  52% (38470/73979)Updating files:  53% (39209/73979)Updating files:  54% (39949/73979)Updating files:  55% (40689/73979)Updating files:  56% (41429/73979)Updating files:  57% (42169/73979)Updating files:  58% (42908/73979)Updating files:  59% (43648/73979)Updating files:  60% (44388/73979)Updating files:  61% (45128/73979)Updating files:  62% (45867/73979)Updating files:  63% (46607/73979)Updating files:  64% (47347/73979)Updating files:  64% (47381/73979)Updating files:  65% (48087/73979)Updating files:  66% (48827/73979)Updating files:  67% (49566/73979)Updating files:  68% (50306/73979)Updating files:  69% (51046/73979)Updating files:  70% (51786/73979)Updating files:  71% (52526/73979)Updating files:  72% (53265/73979)Updating files:  73% (54005/73979)Updating files:  74% (54745/73979)Updating files:  75% (55485/73979)Updating files:  76% (56225/73979)Updating files:  77% (56964/73979)Updating files:  78% (57704/73979)Updating files:  79% (58444/73979)Updating files:  80% (59184/73979)Updating files:  81% (59923/73979)Updating files:  82% (60663/73979)Updating files:  83% (61403/73979)Updating files:  84% (62143/73979)Updating files:  85% (62883/73979)Updating files:  85% (63544/73979)Updating files:  86% (63622/73979)Updating files:  87% (64362/73979)Updating files:  88% (65102/73979)Updating files:  89% (65842/73979)Updating files:  90% (66582/73979)Updating files:  91% (67321/73979)Updating files:  92% (68061/73979)Updating files:  93% (68801/73979)Updating files:  94% (69541/73979)Updating files:  95% (70281/73979)Updating files:  96% (71020/73979)Updating files:  97% (71760/73979)Updating files:  98% (72500/73979)Updating files:  99% (73240/73979)Updating files: 100% (73979/73979)Updating files: 100% (73979/73979), done.
   HOSTCC  scripts/basic/fixdep
   HOSTCC  scripts/kconfig/conf.o
   HOSTCC  scripts/kconfig/confdata.o
@@ -15,6 +15,9 @@ Updating files:  37% (27491/73979)Updating files:  38% (28113/73979)Updating f
   HOSTLD  scripts/kconfig/conf
 #
 # configuration written to .config
+#
+#
+# No change to .config
 #
 arm64 Makefile: stack protector guard offset -> 0x590 (1424)
   sched_entity: reserves -> 0
@@ -32,7 +35,18 @@ done
 unchanged /home/runner/linyu-lkm-mag515/ack/scripts/Makefile
 patched /home/runner/linyu-lkm-mag515/ack/scripts/selinux/genheaders/Makefile
 patched /home/runner/linyu-lkm-mag515/ack/scripts/selinux/mdp/Makefile
+  SYNC    include/config/auto.conf.cmd
   HOSTCC  scripts/basic/fixdep
+  HOSTCC  scripts/kconfig/conf.o
+  HOSTCC  scripts/kconfig/confdata.o
+  HOSTCC  scripts/kconfig/expr.o
+  HOSTCC  scripts/kconfig/lexer.lex.o
+  HOSTCC  scripts/kconfig/menu.o
+  HOSTCC  scripts/kconfig/parser.tab.o
+  HOSTCC  scripts/kconfig/preprocess.o
+  HOSTCC  scripts/kconfig/symbol.o
+  HOSTCC  scripts/kconfig/util.o
+  HOSTLD  scripts/kconfig/conf
   HOSTCC  scripts/dtc/dtc.o
   HOSTCC  scripts/dtc/flattree.o
   HOSTCC  scripts/dtc/fstree.o
