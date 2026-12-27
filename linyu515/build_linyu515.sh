@@ -29,6 +29,11 @@ sed -i 's/^EXTRAVERSION =.*/EXTRAVERSION =/' ack/Makefile
 printf '#!/bin/sh\necho "-android13-8-gd1cdcc28f0f7"\n' > ack/scripts/setlocalversion
 chmod +x ack/scripts/setlocalversion
 (cd ack && make ARCH=arm64 LLVM=1 CC=clang-18 olddefconfig)
+#   设备 config_194 开启 CONFIG_UBSAN_TRAP=y：CFI 失败直接 trap，模块不会引用
+#   设备 kallsyms 中不存在的 __ubsan_handle_cfi_check_fail_abort。
+sed -i 's/^# CONFIG_UBSAN_TRAP is not set/CONFIG_UBSAN_TRAP=y/' ack/.config
+grep -q '^CONFIG_UBSAN_TRAP=y' ack/.config || echo 'CONFIG_UBSAN_TRAP=y' >> ack/.config
+(cd ack && make ARCH=arm64 LLVM=1 CC=clang-18 olddefconfig)
 
 # 3) 栈保护 guard 偏移：MAG-AN00 BTF 实测 task_struct.stack_canary=0x590=1424
 python3 - "$WORK/ack/arch/arm64/Makefile" <<'PY'
