@@ -57,13 +57,13 @@ python3 "$HERE/scripts/build/fix_selinux_tools.py"
 cp "$WORK/ack/security/selinux/flask.h" "$WORK/ack/security/selinux/include/flask.h"
 cp "$WORK/ack/security/selinux/av_permissions.h" "$WORK/ack/security/selinux/include/av_permissions.h"
 
-# 6) 编译 LinYuKernel 5.15 移植版
-make -C "$WORK/ack" M="$HERE/src" ARCH=arm64 LLVM=1 \
+# 6) 编译 LinYuKernel 5.15 移植版（Kbuild 源码在 src/src 下）
+make -C "$WORK/ack" M="$HERE/src/src" ARCH=arm64 LLVM=1 \
      CC=clang-18 LD=ld.lld-18 AR=llvm-ar-18 NM=llvm-nm-18 \
      OBJCOPY=llvm-objcopy-18 OBJDUMP=llvm-objdump-18 STRIP=llvm-strip-18 \
      modules -j"$(nproc)"
 
-KO="$HERE/src/LinYuKernel.ko"
+KO="$HERE/src/src/LinYuKernel.ko"
 llvm-strip-18 --strip-debug "$KO"
 cp "$KO" "$HERE/LinYuKernel.ko"
 
